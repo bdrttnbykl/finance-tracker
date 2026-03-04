@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Tracker Test Panel</title>
+  <style>
+    :root {
+      --bg: #f2f5f7;
+      --card: #ffffff;
+      --text: #1d2a32;
+      --muted: #6a7a84;
+      --line: #dbe3e8;
+      --primary: #0f766e;
+      --primary-2: #115e59;
+      --danger: #b42318;
+      --good: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top left, #e8f7f4 0%, var(--bg) 35%, var(--bg) 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+    .hero {
+      background: linear-gradient(120deg, #0f766e, #155e75);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.2);
+      margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 26px; }
+    .hero p { margin: 0; opacity: .92; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(16, 24, 40, 0.04);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 12px; margin: 8px 0 4px; color: #44535d; }
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      cursor: pointer;
+      transition: background .15s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button:hover { background: var(--primary-2); }
+    .mini {
+      display: inline-block;
+      background: #ecfdf3;
+      color: #027a48;
+      border: 1px solid #abefc6;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafcfd;
+    }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-size: 20px; margin-top: 4px; font-weight: 700; }
+    .v.good { color: var(--good); }
+    .v.bad { color: var(--danger); }
+    pre {
+      margin: 12px 0 0;
+      background: #0b1520;
+      color: #d1f7e6;
+      border-radius: 12px;
+      min-height: 180px;
+      max-height: 320px;
+      overflow: auto;
+      padding: 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Finance Tracker Test Panel</h1>
+      <p>Tek sayfadan veri kur, işlem ekle, raporu al. Base URL: <strong id="baseUrl"></strong></p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>1) Hızlı Kurulum</h3>
+        <p class="muted">Hesap + Bütçe + Gelir/Gider kategorileri tek tuşla oluşturulur.</p>
+
+        <label>Kullanıcı Adı</label>
+        <input id="username" value="web_user">
+        <label>E-posta</label>
+        <input id="email" value="web_user@test.com">
+        <label>Şifre</label>
+        <input id="password" value="123456">
+        <div class="row">
+          <div>
+            <label>Bütçe Adı</label>
+            <input id="budgetTitle" value="Web Budget">
+          </div>
+          <div>
+            <label>Para Birimi</label>
+            <input id="currency" value="USD">
+          </div>
+        </div>
+        <button id="setupBtn">Hızlı Kurulumu Çalıştır</button>
+        <div class="mini" id="idsText">Henüz kurulum yapılmadı.</div>
+      </article>
+
+      <article class="card">
+        <h3>2) İşlem Ekle</h3>
+        <p class="muted">Kalem kalem gelir/gider ekle: ad + miktar.</p>
+        <div class="row">
+          <div>
+            <label>Gelir Adı</label>
+            <input id="incomeName" value="Maaş">
+            <label>Gelir Tutarı</label>
+            <input id="incomeAmount" type="number" step="0.01" value="1500">
+          </div>
+          <div>
+            <label>Gider Adı</label>
+            <input id="expenseName" value="Market">
+            <label>Gider Tutarı</label>
+            <input id="expenseAmount" type="number" step="0.01" value="320">
+          </div>
+        </div>
+        <div class="row">
+          <button id="addIncomeBtn">Gelir Ekle</button>
+          <button id="addExpenseBtn">Gider Ekle</button>
+        </div>
+        <pre id="itemsLog" style="margin-top:10px; min-height:120px;">Henüz kalem eklenmedi.</pre>
+      </article>
+
+      <article class="card">
+        <h3>3) Rapor</h3>
+        <p class="muted">Summary ve Monthly raporu çek.</p>
+        <div class="row">
+          <div>
+            <label>Yıl</label>
+            <input id="year" type="number">
+          </div>
+          <div>
+            <label>Ay</label>
+            <input id="month" type="number">
+          </div>
+        </div>
+        <label>Çarpan Ay Sayısı (Monthly için)</label>
+        <input id="months" type="number" value="3" min="1">
+        <div class="row">
+          <button id="summaryBtn">Summary (Tek Ay)</button>
+          <button id="monthlyBtn">Monthly (Çarpılmış)</button>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="k">Gelir</div>
+            <div class="v" id="incomeV">-</div>
+          </div>
+          <div class="stat">
+            <div class="k">Gider</div>
+            <div class="v" id="expenseV">-</div>
+          </div>
+          <div class="stat">
+            <div class="k">Net</div>
+            <div class="v" id="netV">-</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" style="margin-top:14px;">
+      <h3>İşlem Logu</h3>
+      <p class="muted">API yanıtları burada görünür.</p>
+      <pre id="log"></pre>
+    </section>
+  </div>
+
+  <script>
+    const baseUrl = window.location.origin;
+    document.getElementById("baseUrl").textContent = baseUrl;
+
+    const state = {
+      accountId: null,
+      budgetId: null,
+      incomeCategoryId: null,
+      expenseCategoryId: null
+    };
+
+    const logEl = document.getElementById("log");
+    const itemsLogEl = document.getElementById("itemsLog");
+    const idsText = document.getElementById("idsText");
+    const incomeV = document.getElementById("incomeV");
+    const expenseV = document.getElementById("expenseV");
+    const netV = document.getElementById("netV");
+    const yearInput = document.getElementById("year");
+    const monthInput = document.getElementById("month");
+    const monthsInput = document.getElementById("months");
+
+    const now = new Date();
+    yearInput.value = now.getFullYear();
+    monthInput.value = now.getMonth() + 1;
+
+    function log(title, payload) {
+      const line = `[${new Date().toLocaleTimeString()}] ${title}\n${JSON.stringify(payload, null, 2)}\n\n`;
+      logEl.textContent = line + logEl.textContent;
+    }
+
+    function setIdsText() {
+      if (!state.budgetId) {
+        idsText.textContent = "Henüz kurulum yapılmadı.";
+        return;
+      }
+      idsText.textContent = `account=${state.accountId}, budget=${state.budgetId}, incomeCat=${state.incomeCategoryId}, expenseCat=${state.expenseCategoryId}`;
+    }
+
+    function drawStats(summary) {
+      incomeV.textContent = summary.totalIncome;
+      expenseV.textContent = summary.totalExpense;
+      netV.textContent = summary.net;
+      netV.className = "v " + (Number(summary.net) >= 0 ? "good" : "bad");
+    }
+
+    const items = [];
+    function renderItems() {
+      if (!items.length) {
+        itemsLogEl.textContent = "Henüz kalem eklenmedi.";
+        return;
+      }
+      itemsLogEl.textContent = items
+        .map((x, i) => `${i + 1}. [${x.type}] ${x.name} -> ${x.amount}`)
+        .join("\n");
+    }
+
+    async function api(method, path, body) {
+      const res = await fetch(baseUrl + path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok) throw data;
+      return data;
+    }
+
+    function requireSetup() {
+      if (!state.budgetId || !state.incomeCategoryId || !state.expenseCategoryId) {
+        throw { message: "Önce Hızlı Kurulum çalıştırılmalı." };
+      }
+    }
+
+    document.getElementById("setupBtn").onclick = async () => {
+      try {
+        const rawUsername = document.getElementById("username").value.trim();
+        const rawEmail = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const rawBudgetTitle = document.getElementById("budgetTitle").value.trim();
+        const currency = document.getElementById("currency").value.trim();
+        const suffix = Date.now().toString().slice(-6);
+
+        let username = rawUsername;
+        let email = rawEmail;
+        let budgetTitle = rawBudgetTitle;
+
+        let acc;
+        try {
+          acc = await api("POST", "/accounts", {
+            username,
+            email,
+            password
+          });
+        } catch (e) {
+          // If same account info was used before, retry once with unique values.
+          if (e && e.status === "CONFLICT") {
+            username = `${rawUsername}_${suffix}`;
+            const parts = rawEmail.split("@");
+            email = parts.length === 2 ? `${parts[0]}+${suffix}@${parts[1]}` : `${rawEmail}_${suffix}`;
+            acc = await api("POST", "/accounts", {
+              username,
+              email,
+              password
+            });
+            log("Kurulum notu", { message: "Aynı kullanıcı vardı, benzersiz kullanıcı ile tekrar oluşturuldu.", username, email });
+          } else {
+            throw e;
+          }
+        }
+        state.accountId = acc.id;
+
+        budgetTitle = `${rawBudgetTitle}-${suffix}`;
+        const budget = await api("POST", "/budgets", {
+          ownerId: state.accountId,
+          title: budgetTitle,
+          currency
+        });
+        state.budgetId = budget.id;
+
+        const incomeCat = await api("POST", "/categories", {
+          budgetId: state.budgetId,
+          title: "Salary",
+          txType: "INCOME",
+          icon: "cash"
+        });
+        state.incomeCategoryId = incomeCat.id;
+
+        const expenseCat = await api("POST", "/categories", {
+          budgetId: state.budgetId,
+          title: "Food",
+          txType: "EXPENSE",
+          icon: "fork"
+        });
+        state.expenseCategoryId = expenseCat.id;
+
+        setIdsText();
+        log("Hızlı kurulum tamamlandı", { ...state, username, email, budgetTitle });
+      } catch (e) {
+        log("Kurulum hatası", e);
+      }
+    };
+
+    document.getElementById("addIncomeBtn").onclick = async () => {
+      try {
+        requireSetup();
+        const name = document.getElementById("incomeName").value.trim();
+        const amount = Number(document.getElementById("incomeAmount").value);
+        if (!name) throw { message: "Gelir adı boş olamaz." };
+        if (!amount || amount <= 0) throw { message: "Gelir miktarı 0'dan büyük olmalı." };
+
+        const incomeCategory = await api("POST", "/categories", {
+          budgetId: state.budgetId,
+          title: name,
+          txType: "INCOME",
+          icon: "cash"
+        });
+
+        const data = await api("POST", "/transactions", {
+          budgetId: state.budgetId,
+          categoryId: incomeCategory.id,
+          amount: amount,
+          note: `${name} (income from web)`
+        });
+        items.push({ type: "GELIR", name, amount });
+        renderItems();
+        log("Gelir eklendi", data);
+      } catch (e) {
+        log("Gelir ekleme hatası", e);
+      }
+    };
+
+    document.getElementById("addExpenseBtn").onclick = async () => {
+      try {
+        requireSetup();
+        const name = document.getElementById("expenseName").value.trim();
+        const amount = Number(document.getElementById("expenseAmount").value);
+        if (!name) throw { message: "Gider adı boş olamaz." };
+        if (!amount || amount <= 0) throw { message: "Gider miktarı 0'dan büyük olmalı." };
+
+        const expenseCategory = await api("POST", "/categories", {
+          budgetId: state.budgetId,
+          title: name,
+          txType: "EXPENSE",
+          icon: "fork"
+        });
+
+        const data = await api("POST", "/transactions", {
+          budgetId: state.budgetId,
+          categoryId: expenseCategory.id,
+          amount: amount,
+          note: `${name} (expense from web)`
+        });
+        items.push({ type: "GIDER", name, amount });
+        renderItems();
+        log("Gider eklendi", data);
+      } catch (e) {
+        log("Gider ekleme hatası", e);
+      }
+    };
+
+    document.getElementById("summaryBtn").onclick = async () => {
+      try {
+        requireSetup();
+        const year = Number(yearInput.value);
+        const month = Number(monthInput.value);
+        const data = await api("GET", `/reports/budgets/${state.budgetId}/summary?year=${year}&month=${month}`);
+        drawStats(data);
+        log("Summary raporu", data);
+      } catch (e) {
+        log("Summary hatası", e);
+      }
+    };
+
+    document.getElementById("monthlyBtn").onclick = async () => {
+      try {
+        requireSetup();
+        const year = Number(yearInput.value);
+        const month = Number(monthInput.value);
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+          throw { message: "Yıl geçersiz. Örn: 2026" };
+        }
+        if (!Number.isInteger(month) || month < 1 || month > 12) {
+          throw { message: "Ay 1-12 arasında olmalı." };
+        }
+        const months = Number(monthsInput.value);
+        if (!Number.isInteger(months) || months < 1) {
+          throw { message: "Çarpan ay sayısı en az 1 olmalı." };
+        }
+        const data = await api("GET", `/reports/budgets/${state.budgetId}/monthly?year=${year}&month=${month}&months=${months}`);
+        drawStats(data);
+        log("Monthly raporu", data);
+      } catch (e) {
+        log("Monthly hatası", e);
+      }
+    };
+  </script>
+</body>
+</html>
